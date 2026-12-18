@@ -37,20 +37,20 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261015a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261219w">
 </head>
 <body>
 <header class="site"><div class="wrap bar">
   <a href="/" class="wordmark">Vérité<span class="dot">.</span></a>
   <nav class="top" aria-label="Primary">
-    <a href="/">Home</a><a href="/services/" aria-current="page">Services</a><a href="/use-cases/">Use Cases</a><a href="/about/">About</a><a href="/contact/">Contact</a>
+    <a href="/services/" aria-current="page">Services</a><a href="/use-cases/">Use Cases</a><a href="/about/">Team</a><a href="/newsletter/">Newsletter</a><a href="/contact/">Contact</a>
   </nav>
   <div class="cta"><a class="btn btn-primary btn-sm" href="/contact/">Start a conversation</a></div>
   <details class="menu">
     <summary aria-label="Open menu"><span class="menu__bars"></span></summary>
     <nav class="menu__nav" aria-label="Primary">
-      <a href="/">Home</a><a href="/services/" aria-current="page">Services</a><a href="/use-cases/">Use Cases</a><a href="/about/">About</a><a href="/contact/">Contact</a>
+      <a href="/services/" aria-current="page">Services</a><a href="/use-cases/">Use Cases</a><a href="/about/">Team</a><a href="/newsletter/">Newsletter</a><a href="/contact/">Contact</a>
       <a class="menu__cta" href="/contact/">Start a conversation</a>
     </nav>
   </details>
@@ -59,6 +59,7 @@
 <main>
 <!-- PAGE INTRO -->
 <section class="page-hero">
+  <canvas class="hero-net" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head"><span class="eyebrow reveal">Services</span><h1 class="reveal">What we do</h1><p class="reveal">We take you from interested in AI to getting real value from it: finding the use cases worth building, implementing them in your workflow, and keeping them running.</p></div>
   </div>
@@ -83,30 +84,24 @@
 <section id="approach" class="pad">
   <div class="wrap">
     <div class="head"><span class="eyebrow reveal">Our approach</span><h2 class="reveal">How we work</h2></div>
-    <div class="timeline">
-      <div class="phase reveal">
-        <div class="phase__node"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        <div class="phase__body">
-          <div class="phase__meta"><h3>Discovery</h3></div>
-          <p>We map the workflows your business depends on, find where the friction is, and prioritise what's worth transforming.</p>
-          <div class="out"><b>Output:</b> a prioritised roadmap.</div>
-        </div>
+    <div class="flow">
+      <div class="flow__step">
+        <div class="flow__node"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h3>Discovery</h3>
+        <p>We map the workflows your business depends on, find where the friction is, and prioritise what's worth transforming.</p>
+        <div class="out"><b>Output:</b> a prioritised roadmap.</div>
       </div>
-      <div class="phase reveal">
-        <div class="phase__node"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
-        <div class="phase__body">
-          <div class="phase__meta"><h3>Implementation</h3></div>
-          <p>We build AI into the workflows you've chosen, inside the tools your team already uses. Real results, not reports.</p>
-          <div class="out"><b>Output:</b> live AI workflows.</div>
-        </div>
+      <div class="flow__step">
+        <div class="flow__node"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
+        <h3>Implementation</h3>
+        <p>We build AI into the workflows you've chosen, inside the tools your team already uses. Real results, not reports.</p>
+        <div class="out"><b>Output:</b> live AI workflows.</div>
       </div>
-      <div class="phase reveal">
-        <div class="phase__node"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-        <div class="phase__body">
-          <div class="phase__meta"><h3>Maintenance</h3></div>
-          <p>Support that keeps what we've built improving, and helps you bring AI into more of your business over time.</p>
-          <div class="out"><b>Output:</b> a lasting partnership.</div>
-        </div>
+      <div class="flow__step">
+        <div class="flow__node"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <h3>Maintenance</h3>
+        <p>Support that keeps what we've built improving, and helps you bring AI into more of your business over time.</p>
+        <div class="out"><b>Output:</b> a lasting partnership.</div>
       </div>
     </div>
   </div>
@@ -145,15 +140,16 @@
   </div>
 </section>
 
-<!-- CTA -->
-<section class="tint pad">
-  <div class="wrap">
-    <div class="cta-panel reveal">
-      <span class="eyebrow">Get started</span>
-      <h2 style="margin-top:16px">Ready to find your first AI use case?</h2>
+<!-- CTA band -->
+<section class="cta-band">
+  <div class="wrap cta-band__inner">
+    <div class="cta-band__main">
+      <span class="label">Get started</span>
+      <h2>Ready to find <br><span class="second">your first AI use case?</span></h2>
+    </div>
+    <div class="cta-band__aside">
       <p>Tell us about your business and we'll set up a short call to talk through where AI could help.</p>
-      <a class="btn btn-accent" href="/contact/">Get in touch
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a class="btn btn-inverse" href="/contact/">Get in touch</a>
     </div>
   </div>
 </section>
@@ -170,7 +166,8 @@
           <a href="/">Home</a>
           <a href="/services/">Services</a>
           <a href="/use-cases/">Use Cases</a>
-          <a href="/about/">About</a>
+          <a href="/about/">Team</a>
+          <a href="/newsletter/">Newsletter</a>
           <a href="/contact/">Contact</a>
           <a class="footer-cta" href="/contact/">Start a conversation</a>
         </nav>
@@ -189,12 +186,12 @@
       <span>London, UK</span>
       <span class="sep" aria-hidden="true">·</span>
       <a href="/privacy/">Privacy</a>
-      <span class="cookie-link" hidden><span class="sep" aria-hidden="true">·</span><button type="button" class="cookie-settings" data-cookie-settings>Cookie settings</button></span>
     </div>
+    <div class="footer-mark" aria-hidden="true">Vérité.</div>
   </div>
 </footer>
 <script src="/assets/js/site.js?v=20261008b"></script>
-<script src="/assets/js/consent.js?v=20261015a"></script>
+<script src="/assets/js/hero-net.js?v=20261219d"></script>
 <script src="/assets/js/stack-cards.js?v=20261009a"></script>
 </body>
 </html>

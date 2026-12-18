@@ -37,20 +37,20 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261015a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261219w">
 </head>
 <body>
 <header class="site"><div class="wrap bar">
   <a href="/" class="wordmark">Vérité<span class="dot">.</span></a>
   <nav class="top" aria-label="Primary">
-    <a href="/">Home</a><a href="/services/">Services</a><a href="/use-cases/" aria-current="page">Use Cases</a><a href="/about/">About</a><a href="/contact/">Contact</a>
+    <a href="/services/">Services</a><a href="/use-cases/" aria-current="page">Use Cases</a><a href="/about/">Team</a><a href="/newsletter/">Newsletter</a><a href="/contact/">Contact</a>
   </nav>
   <div class="cta"><a class="btn btn-primary btn-sm" href="/contact/">Start a conversation</a></div>
   <details class="menu">
     <summary aria-label="Open menu"><span class="menu__bars"></span></summary>
     <nav class="menu__nav" aria-label="Primary">
-      <a href="/">Home</a><a href="/services/">Services</a><a href="/use-cases/" aria-current="page">Use Cases</a><a href="/about/">About</a><a href="/contact/">Contact</a>
+      <a href="/services/">Services</a><a href="/use-cases/" aria-current="page">Use Cases</a><a href="/about/">Team</a><a href="/newsletter/">Newsletter</a><a href="/contact/">Contact</a>
       <a class="menu__cta" href="/contact/">Start a conversation</a>
     </nav>
   </details>
@@ -59,46 +59,97 @@
 <main>
 <!-- PAGE INTRO -->
 <section class="page-hero">
+  <canvas class="hero-net" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head"><span class="eyebrow reveal">Track record</span><h1 class="reveal">What we've built</h1><p class="reveal">Our experience comes from inside real companies, embedded in the team, close to the day-to-day, building AI solutions that genuinely work for them in practice.</p></div>
   </div>
 </section>
 
-<!-- CASES: one <article class="case card hoverable reveal"> per use case; the grid wraps as more are added -->
+<!-- CASES: one <article class="case reveal"> per use case, stacked -->
 <section id="experience" class="sunken pad">
   <div class="wrap">
-    <div class="grid g3">
-      <article class="case card hoverable reveal">
-        <p class="outcome">Most-used skills across the 140-person company</p>
-        <span class="badge">Skill discovery &amp; design</span>
-        <h3>Product Comms &amp; Marketing</h3>
-        <p class="case__desc">We identified the distinct workflows across the release-to-marketing arc and built a suite of Claude skills to cover each, from release notes to launch messaging, all deployed into Slack.</p>
+    <!-- PLACEHOLDER CASE STUDIES: replace every [Placeholder: ...] and [00] with real, approved copy before this page goes live.
+         Use only figures and client names that are cleared to publish.
+         Each case: title and short description on the left, its key figure on the right.
+         To animate a figure, wrap the number: <span class="count" data-to="40">40</span> -->
+    <div class="cases">
+      <article class="case reveal">
+        <div class="case__main">
+          <!-- LOGO PLACEHOLDER: save the logo as /assets/logos/jane-plan.svg, then replace this span with
+               <img class="case__logo" src="/assets/logos/jane-plan.svg" alt="Jane Plan" height="32"> -->
+          <span class="case__logo case__logo--placeholder" aria-hidden="true">Jane Plan logo</span>
+          <h3>Jane Plan</h3>
+          <p class="case__desc">[Placeholder: two or three sentences on the problem Jane Plan had, what we built, and the result]</p>
+        </div>
+        <div class="case__figure">
+          <p class="case__num">[00]</p>
+          <p class="case__what">[Placeholder: what the figure measures]</p>
+        </div>
       </article>
-      <article class="case card hoverable reveal">
-        <p class="outcome">Drives roadmap planning with zero manual overhead</p>
-        <span class="badge">Reporting automation</span>
-        <h3>Sales Reporting</h3>
-        <p class="case__desc">Product needed to know which features drove live sales deals, but the signal lived nowhere analysable. We built it from zero: Claude connectors pulling HubSpot, sales inputs and other sources into a self-refreshing weekly dashboard.</p>
+      <article class="case reveal">
+        <div class="case__main">
+          <!-- LOGO PLACEHOLDER: save the logo as /assets/logos/tlp.svg, then replace this span with
+               <img class="case__logo" src="/assets/logos/tlp.svg" alt="TLP" height="32"> -->
+          <span class="case__logo case__logo--placeholder" aria-hidden="true">TLP logo</span>
+          <h3>TLP, accounting firm</h3>
+          <p class="case__desc">[Placeholder: two or three sentences on the problem TLP had, what we built, and the result]</p>
+        </div>
+        <div class="case__figure">
+          <p class="case__num">[00]</p>
+          <p class="case__what">[Placeholder: what the figure measures]</p>
+        </div>
       </article>
-      <article class="case card hoverable reveal">
-        <p class="outcome">100+ analyst hours freed a quarter</p>
-        <span class="badge">Setup &amp; integration</span>
-        <h3>Automated reporting</h3>
-        <p class="case__desc">Reporting relied on analysts running everything by hand. We built scripts, hosted in GitHub and connected to the external source systems, that pulled the data, ran the analysis and produced the insights, visuals and slides automatically.</p>
+      <article class="case reveal">
+        <div class="case__main">
+          <!-- no logo: this client stays anonymous -->
+          <h3>E-commerce brand</h3>
+          <p class="case__desc">[Placeholder: two or three sentences on the problem the brand (the client stays anonymous) had, what we built, and the result]</p>
+        </div>
+        <div class="case__figure">
+          <p class="case__num">[00]</p>
+          <p class="case__what">[Placeholder: what the figure measures]</p>
+        </div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- CTA -->
-<section class="tint pad">
+<!-- ENDORSEMENTS: one <figure class="quote"> per quote.
+     PLACEHOLDERS: replace every [Placeholder], [Name] and [Role] with real, approved quotes before this page goes live.
+     Only publish a quote, name and job title the person has agreed to. For the anonymous client, give a role but no name. -->
+<section id="endorsements" class="pad">
   <div class="wrap">
-    <div class="cta-panel reveal">
-      <span class="eyebrow">Get started</span>
-      <h2 style="margin-top:16px">Ready to find your first AI use case?</h2>
+    <div class="head"><span class="eyebrow reveal">Endorsements</span><h2 class="reveal">In their words</h2></div>
+    <div class="quotes">
+      <figure class="quote reveal">
+        <span class="quote__logo quote__logo--placeholder" aria-hidden="true">Jane Plan logo</span><!-- swap for <img class="quote__logo" src="/assets/logos/jane-plan.svg" alt="Jane Plan"> -->
+        <blockquote><p>[Placeholder: the quote, in their own words, one to three sentences]</p></blockquote>
+        <figcaption><span class="quote__name">[Name]</span><span class="quote__role">[Role], Jane Plan</span></figcaption>
+      </figure>
+      <figure class="quote quote--dark reveal">
+        <span class="quote__logo quote__logo--placeholder" aria-hidden="true">TLP logo</span><!-- swap for <img class="quote__logo" src="/assets/logos/tlp.svg" alt="TLP"> -->
+        <blockquote><p>[Placeholder: the quote, in their own words, one to three sentences]</p></blockquote>
+        <figcaption><span class="quote__name">[Name]</span><span class="quote__role">[Role], TLP</span></figcaption>
+      </figure>
+      <figure class="quote quote--alt reveal">
+        <!-- no logo: this client stays anonymous -->
+        <blockquote><p>[Placeholder: the quote, in their own words, one to three sentences]</p></blockquote>
+        <figcaption><span class="quote__name">[Role]</span><span class="quote__role">E-commerce brand</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- CTA band -->
+<section class="cta-band">
+  <div class="wrap cta-band__inner">
+    <div class="cta-band__main">
+      <span class="label">Get started</span>
+      <h2>Ready to find <br><span class="second">your first AI use case?</span></h2>
+    </div>
+    <div class="cta-band__aside">
       <p>Tell us about your business and we'll set up a short call to talk through where AI could help.</p>
-      <a class="btn btn-accent" href="/contact/">Get in touch
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <a class="btn btn-inverse" href="/contact/">Get in touch</a>
     </div>
   </div>
 </section>
@@ -115,7 +166,8 @@
           <a href="/">Home</a>
           <a href="/services/">Services</a>
           <a href="/use-cases/">Use Cases</a>
-          <a href="/about/">About</a>
+          <a href="/about/">Team</a>
+          <a href="/newsletter/">Newsletter</a>
           <a href="/contact/">Contact</a>
           <a class="footer-cta" href="/contact/">Start a conversation</a>
         </nav>
@@ -134,11 +186,12 @@
       <span>London, UK</span>
       <span class="sep" aria-hidden="true">·</span>
       <a href="/privacy/">Privacy</a>
-      <span class="cookie-link" hidden><span class="sep" aria-hidden="true">·</span><button type="button" class="cookie-settings" data-cookie-settings>Cookie settings</button></span>
     </div>
+    <div class="footer-mark" aria-hidden="true">Vérité.</div>
   </div>
 </footer>
 <script src="/assets/js/site.js?v=20261008b"></script>
-<script src="/assets/js/consent.js?v=20261015a"></script>
+<script src="/assets/js/hero-net.js?v=20261219d"></script>
+<script src="/assets/js/count-up.js?v=20261219b"></script>
 </body>
 </html>

@@ -1,51 +1,82 @@
-/* Home hero: lightweight interactive neural-net background (vanilla canvas, no library).
-   Progressive enhancement: with JavaScript off nothing draws and the hero reads as before.
-   Reduced motion: draws one static frame and ignores the cursor. Pauses when the hero is
-   off-screen or the tab is hidden.
-   Cursor: nodes are attracted within PULL but repelled inside HOLD, so they gather in a ring
-   around the pointer rather than converging on it. Touch devices get no pointer tracking.
-   Resizes (including the mobile address bar) scale the existing layout; they never reshuffle it.
-   Legibility: nodes are kept out of an elliptical zone measured from the headline and
-   subhead, and a soft fade mutes anything still behind the copy (about 15% opacity max). */
+/* Floating nodes round the page headers (vanilla canvas, no library).
+   Runs on every <canvas class="hero-net"> inside a .hero (homepage) or a .page-hero (subpage header),
+   behind the header text. Subpage headers get a quieter version: fewer, smaller, fainter nodes in a
+   narrower band, and a gentler cursor pull (see the SUBTLE settings below).
+   - Nodes are spread evenly in a band round the hero text (label, headline, subhead, buttons, process line).
+     Each floats in a slow loop round its own home spot, and is pushed gently off the words.
+   - Nearby nodes are joined by lines; a line that runs across the text is faded out.
+   - Cursor: nodes are drawn towards the pointer, held off a small ring round it, and drift home after.
+   Reduced motion: one still frame, no cursor. Touch screens: nodes drift, no pointer tracking.
+   Pauses when the hero is off-screen or the tab is hidden. With JavaScript off nothing draws. */
 (function () {
-  var canvas = document.getElementById('hero-net');
-  if (!canvas || !canvas.getContext) return;
-  var ctx = canvas.getContext('2d');
-  var hero = canvas.parentNode;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvases = document.querySelectorAll('.hero .hero-net, .page-hero .hero-net');
+  for (var ci = 0; ci < canvases.length; ci++) net(canvases[ci]);
 
-  var LINE = '132,162,212';   /* --blue-300 */
-  var NODE = '47,86,158';     /* --accent (blue-500) */
-  var LINK = 130;             /* max link distance, px */
+function net(canvas) {
+  if (!canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var hero = canvas.closest('.hero, .page-hero');
+  var subtle = hero.classList.contains('page-hero');
+  var reduceMq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = !!(reduceMq && reduceMq.matches);
+
+  var LINE = '80,119,188';    /* blue-400 */
+  var NODE = '47,86,158';     /* accent, blue-500 */
+  var LINK = 140;             /* max link distance, px */
+  var LINE_A = 0.55;          /* line opacity at zero distance */
+  var NODE_A = 0.8;           /* node opacity at rest */
   var PULL = 170;             /* cursor influence radius, px */
-  var HOLD = 70;              /* standoff ring: inside this nodes are pushed away, so they never pile onto the cursor */
-  var MAXV = 0.6;             /* speed cap, px per frame */
+  var HOLD = 70;              /* inside this, nodes are pushed off the cursor */
+  var MAXV = 0.55;            /* speed cap, px per frame */
+  var IN = 18;                /* clear space kept round each text block, px */
+  var OUT = 210;              /* outer edge of the band round the text, px */
+  var DRIFT = [8, 20];        /* each node floats in a slow loop this many px round its home spot */
+  var HOME = 0.0022;          /* how firmly a node returns home after the cursor moves it */
+  var MAXN = 64;              /* most nodes */
+  var RAD = [2, 4.2];         /* node radius range, px */
+  var TEXT = '.hero__label, h1, .lede, .cta-row, .trust';   /* the words the band follows */
+  if (subtle) {               /* SUBTLE: subpage headers */
+    /* nodes fill the whole banner, edge to edge, keeping a clear margin (IN) round the text */
+    LINE_A = 0.3; NODE_A = 0.45; PULL = 140; OUT = 1e9; IN = 36; MAXN = 44; RAD = [1.5, 3];
+    TEXT = '.head > *';
+  }
 
   var W = 0, H = 0, nodes = [], raf = 0, running = false, onScreen = true;
   var mouse = { x: -1e4, y: -1e4 };
-  var zone = null;            /* keep-out ellipse behind the hero copy: {cx, cy, rx, ry} */
-  var PAD = 44;               /* padding around the measured text block, px */
-  var FADE = 0.85;            /* how much the fade mutes the net at the centre of the zone */
+  var rects = [], centre = null, out = OUT, link = LINK;   /* text blocks, their middle, and the band width in use */
 
-  /* Measure the headline and subhead so the keep-out zone follows the real text. */
+  /* Measure the hero text so the band follows the real words: label, headline, subhead, buttons, process line. */
   function measure() {
-    var els = hero.querySelectorAll('h1, .lede');
-    if (!els.length) { zone = null; return; }
+    var els = hero.querySelectorAll(TEXT);
     var c = canvas.getBoundingClientRect(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    rects = [];
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();
       if (!r.width || !r.height) continue;
-      x0 = Math.min(x0, r.left - c.left); y0 = Math.min(y0, r.top - c.top);
-      x1 = Math.max(x1, r.right - c.left); y1 = Math.max(y1, r.bottom - c.top);
+      var b = { l: r.left - c.left, t: r.top - c.top, r: r.right - c.left, b: r.bottom - c.top };
+      rects.push(b);
+      x0 = Math.min(x0, b.l); y0 = Math.min(y0, b.t); x1 = Math.max(x1, b.r); y1 = Math.max(y1, b.b);
     }
-    if (x1 <= x0) { zone = null; return; }
-    zone = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, rx: (x1 - x0) / 2 + PAD, ry: (y1 - y0) / 2 + PAD };
+    centre = rects.length ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } : null;
+    out = subtle ? OUT : Math.max(70, Math.min(OUT, W * 0.15));
+    link = W < 600 ? 95 : LINK;
   }
-  function inZone(x, y) {
-    if (!zone) return false;
-    var nx = (x - zone.cx) / zone.rx, ny = (y - zone.cy) / zone.ry;
-    return nx * nx + ny * ny < 1;
+  /* Distance to the nearest text block (0 inside one), and the direction away from it. */
+  function near(x, y) {
+    var best = 1e9, ux = 0, uy = 0;
+    for (var i = 0; i < rects.length; i++) {
+      var b = rects[i];
+      var dx = Math.max(b.l - x, 0, x - b.r), dy = Math.max(b.t - y, 0, y - b.b), d = Math.sqrt(dx * dx + dy * dy);
+      if (d < best) {
+        best = d;
+        if (d > 0.001) { ux = (x < b.l ? -dx : dx) / d; uy = (y < b.t ? -dy : dy) / d; }
+        else { var cx = x - (b.l + b.r) / 2, cy = y - (b.t + b.b) / 2, cl = Math.sqrt(cx * cx + cy * cy) || 1; ux = cx / cl; uy = cy / cl; }
+      }
+    }
+    return { d: best, ux: ux, uy: uy };
   }
+  /* 0 on top of text, rising to 1 once clear of it. */
+  function clear(x, y) { var d = near(x, y).d; return d >= IN ? 1 : 0.08 + 0.92 * (d / IN); }
 
   function size() {
     var r = hero.getBoundingClientRect();
@@ -58,43 +89,52 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     measure();
     if (!nodes.length) { seed(); return; }
-    /* On resize (including the mobile address bar showing and hiding) keep the
-       existing layout and scale it into the new size, rather than reshuffling. */
-    var sx = oldW ? W / oldW : 1, sy = oldH ? H / oldH : 1;
-    for (var i = 0; i < nodes.length; i++) { nodes[i].x *= sx; nodes[i].y *= sy; }
+    var sx = oldW ? W / oldW : 1, sy = oldH ? H / oldH : 1;   /* scale, never reshuffle */
+    for (var i = 0; i < nodes.length; i++) { var o = nodes[i]; o.x *= sx; o.y *= sy; o.hx *= sx; o.hy *= sy; }
   }
 
   function seed() {
-    var n = Math.round(Math.min(90, Math.max(36, (W * H) / 16000)));
     nodes = [];
-    for (var i = 0; i < n; i++) {
-      var x = Math.random() * W, y = Math.random() * H, tries = 0;
-      while (inZone(x, y) && tries++ < 12) { x = Math.random() * W; y = Math.random() * H; }
-      nodes.push({ x: x, y: y,
-        vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3,
-        r: 1.6 + Math.random() * 1.8 });
+    if (!rects.length) return;
+    var pts = [], tries = 0;
+    while (pts.length < 4000 && tries++ < 40000) {           /* even sample of the band */
+      var x = 6 + Math.random() * (W - 12), y = 6 + Math.random() * (H - 12), d = near(x, y).d;
+      if (d > IN + 14 && d < out && y > (subtle ? 14 : 24) && y < H - (subtle ? 14 : 24)) pts.push({ x: x, y: y });
+    }
+    var n = subtle
+      ? Math.round(Math.min(MAXN, Math.max(10, W * H / 11000)))          /* by banner area, so a phone header gets fewer */
+      : Math.round(Math.min(MAXN, Math.max(10, pts.length / 90)));   /* fewer where the band is small, as on phones */
+    for (var i = 0; i < n && pts.length; i++) {
+      /* best of a few candidates: the one furthest from nodes already placed, so they spread out */
+      var pick = null, far = -1;
+      for (var c = 0; c < 8; c++) {
+        var p = pts[(Math.random() * pts.length) | 0], m = 1e9;
+        for (var j = 0; j < nodes.length; j++) { var ex = nodes[j].x - p.x, ey = nodes[j].y - p.y; m = Math.min(m, ex * ex + ey * ey); }
+        if (m > far) { far = m; pick = p; }
+      }
+      nodes.push({ x: pick.x, y: pick.y, hx: pick.x, hy: pick.y, vx: 0, vy: 0, r: RAD[0] + Math.random() * (RAD[1] - RAD[0]),
+        a: DRIFT[0] + Math.random() * (DRIFT[1] - DRIFT[0]), ph: Math.random() * 6.283, w: 0.00025 + Math.random() * 0.0003 });
     }
   }
 
-  function step() {
+  function step(now) {
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
+      /* float round home in a slow, slightly uneven loop */
+      var tx = n.hx + Math.cos(n.ph + now * n.w) * n.a, ty = n.hy + Math.sin(n.ph * 1.3 + now * n.w * 0.8) * n.a;
+      n.vx += (tx - n.x) * HOME; n.vy += (ty - n.y) * HOME;
       var dx = mouse.x - n.x, dy = mouse.y - n.y, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < PULL && d > 0.001) {           /* drawn towards the cursor, held off at the standoff ring */
+      if (d < PULL && d > 0.001) {
         var f = d > HOLD ? 0.025 * (1 - d / PULL) : -0.05 * (1 - d / HOLD);
         n.vx += (dx / d) * f; n.vy += (dy / d) * f;
       }
-      if (zone) {                            /* gentle push out of the text zone */
-        var zx = (n.x - zone.cx) / zone.rx, zy = (n.y - zone.cy) / zone.ry, zr = zx * zx + zy * zy;
-        if (zr < 1) {
-          var zl = Math.sqrt(zr) || 0.001, zf = 0.22 * (1 - zr);
-          n.vx += (zx / zl) * zf; n.vy += (zy / zl) * zf;
-        }
+      if (rects.length) {
+        var t = near(n.x, n.y);
+        if (t.d < IN) { var p = 0.12 * (1 - t.d / IN) + 0.02; n.vx += t.ux * p; n.vy += t.uy * p; }   /* off the text */
       }
-      n.vx *= 0.985; n.vy *= 0.985;          /* damping keeps things calm */
+      n.vx *= 0.96; n.vy *= 0.96;
       var v = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
       if (v > MAXV) { n.vx = n.vx / v * MAXV; n.vy = n.vy / v * MAXV; }
-      if (v < 0.05) { n.vx += (Math.random() - .5) * .04; n.vy += (Math.random() - .5) * .04; }
       n.x += n.vx; n.y += n.vy;
       if (n.x < 0) { n.x = 0; n.vx = Math.abs(n.vx); } else if (n.x > W) { n.x = W; n.vx = -Math.abs(n.vx); }
       if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); } else if (n.y > H) { n.y = H; n.vy = -Math.abs(n.vy); }
@@ -104,58 +144,55 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.lineWidth = 1;
+    var cl = [];
+    for (var c = 0; c < nodes.length; c++) cl.push(clear(nodes[c].x, nodes[c].y));
     for (var i = 0; i < nodes.length; i++) {
       var a = nodes[i];
       for (var j = i + 1; j < nodes.length; j++) {
         var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-        if (d2 < LINK * LINK) {
-          var alpha = (1 - Math.sqrt(d2) / LINK) * 0.45;
+        if (d2 < link * link) {
+          /* fade a line that runs across text: check its ends and three points along it */
+          var k = Math.min(cl[i], cl[j], clear(a.x - dx * .25, a.y - dy * .25), clear(a.x - dx * .5, a.y - dy * .5), clear(a.x - dx * .75, a.y - dy * .75));
+          var alpha = (1 - Math.sqrt(d2) / link) * LINE_A * k;
+          if (alpha < 0.01) continue;
           ctx.strokeStyle = 'rgba(' + LINE + ',' + alpha.toFixed(3) + ')';
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
     }
-    for (var k = 0; k < nodes.length; k++) {
-      var n = nodes[k];
-      var mx = mouse.x - n.x, my = mouse.y - n.y, near = (mx * mx + my * my) < PULL * PULL;
-      ctx.fillStyle = 'rgba(' + NODE + ',' + (near ? 0.75 : 0.5) + ')';
-      ctx.beginPath(); ctx.arc(n.x, n.y, near ? n.r + 0.8 : n.r, 0, Math.PI * 2); ctx.fill();
-    }
-    if (zone) {                              /* soft fade: erase alpha under the copy, strongest at the centre */
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.translate(zone.cx, zone.cy);
-      ctx.scale(1, zone.ry / zone.rx);
-      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, zone.rx * 1.2);
-      g.addColorStop(0, 'rgba(0,0,0,' + FADE + ')');
-      g.addColorStop(0.7, 'rgba(0,0,0,' + (FADE * 0.8).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, zone.rx * 1.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+    for (var m = 0; m < nodes.length; m++) {
+      var n = nodes[m];
+      var mx = mouse.x - n.x, my = mouse.y - n.y, isNear = (mx * mx + my * my) < PULL * PULL;
+      ctx.fillStyle = 'rgba(' + NODE + ',' + ((isNear ? 0.95 : NODE_A) * cl[m]).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(n.x, n.y, isNear ? n.r + 0.9 : n.r, 0, Math.PI * 2); ctx.fill();
     }
   }
 
-  function frame() { step(); draw(); raf = requestAnimationFrame(frame); }
+  function frame(now) { step(now || 0); draw(); raf = requestAnimationFrame(frame); }
   function start() { if (running || reduce || !onScreen || document.hidden) return; running = true; raf = requestAnimationFrame(frame); }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { size(); if (reduce) draw(); }, 150);
+    resizeTimer = setTimeout(function () { size(); draw(); }, 150);
   });
 
   size();
-  function remeasure() { measure(); if (reduce) draw(); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
-  setTimeout(remeasure, 900);               /* after the headline reveal transition */
-  if (reduce) { draw(); return; }           /* static frame, no loop, no cursor */
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); draw(); });
+
+  if (reduceMq && reduceMq.addEventListener) reduceMq.addEventListener('change', function () {
+    reduce = reduceMq.matches;
+    if (reduce) { stop(); mouse.x = mouse.y = -1e4; draw(); } else start();
+  });
+  if (reduce) return;                        /* still frame, no loop, no cursor */
+
 
   var hoverable = !(window.matchMedia && window.matchMedia('(hover: none)').matches);
-  if (hoverable) {                          /* on touch devices the net drifts on its own; a thumb is not a cursor */
+  if (hoverable) {
     hero.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch' || reduce) return;
       var r = canvas.getBoundingClientRect();
       mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
     });
@@ -170,4 +207,5 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
   start();
+}
 })();
