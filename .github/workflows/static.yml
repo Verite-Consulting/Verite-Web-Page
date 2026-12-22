@@ -33,11 +33,22 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # Only what is listed here is published. Add new pages, folders and
+      # root files to this list. A listed path that is missing fails the deploy.
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -R \
+            index.html about contact privacy services use-cases \
+            assets \
+            CNAME robots.txt sitemap.xml site.webmanifest \
+            favicon.ico favicon.svg favicon-48x48.png favicon-96x96.png \
+            apple-touch-icon.png icon-192.png icon-512.png og-image.png \
+            _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

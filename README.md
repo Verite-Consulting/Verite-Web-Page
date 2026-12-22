@@ -6,7 +6,9 @@ and keep them running.
 
 Live at [verite-consulting.com](https://verite-consulting.com), deployed by
 GitHub Pages from `main` (`.github/workflows/static.yml`; custom domain via
-`CNAME`).
+`CNAME`). Only the files listed in the workflow's "Collect site files" step are
+published: add any new page, folder or root file to that list, or it will not
+appear on the live site.
 
 ## Structure
 
@@ -33,7 +35,7 @@ with JavaScript disabled. Folder-style clean URLs, one `index.html` per page.
 | [`assets/js/stack-cards.js`](./assets/js/stack-cards.js) | Services only: the stacking animation for the three "What happens at each stage" cards (each card pins below the header and the next slides over it). Switches itself off under reduced motion or when a card would not fit on screen, so phones and JavaScript-off get the plain stacked layout. |
 | [`assets/js/consent.js`](./assets/js/consent.js) | Every page: the cookie banner and the Apollo.io website tracker. Apollo loads only after a visitor accepts; the choice is kept in `localStorage` and can be changed from the footer's Cookie settings link. Nothing loads, and no banner shows, with JavaScript off. If you change what this tracks, update the privacy policy (sections 2, 3, 4, 6 and 11). |
 | `assets/joe.jpg`, `assets/sam.jpg`, `assets/logos/` | Team photos and the greyed company logos. |
-| `design/` | The original Claude Design source and design system this site implements. Reference only; do not edit. |
+| `design/` | The original Claude Design source and design system this site implements. Reference only; do not edit. Not published. |
 
 ### Conventions
 
