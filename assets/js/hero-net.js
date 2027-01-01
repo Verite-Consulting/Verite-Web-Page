@@ -1,7 +1,7 @@
 /* Floating nodes round the page headers (vanilla canvas, no library).
    Runs on every <canvas class="hero-net"> inside a .hero (homepage) or a .page-hero (subpage header),
    behind the header text. The colour and opacity are the same on every page. Subpage headers get a
-   quieter version: fewer, smaller nodes and a gentler cursor pull (see the SUBTLE settings below).
+   quieter version: fewer, smaller nodes and a gentler cursor pull (see the SUBTLE settings below). Phones get fewer, smaller nodes still (see PHONES).
    - Nodes are spread evenly in a band round the hero text (label, headline, subhead, buttons, process line).
      Each floats in a slow loop round its own home spot, and is pushed gently off the words.
    - Nearby nodes are joined by lines; a line that runs across the text is faded out.
@@ -39,6 +39,11 @@ function net(canvas) {
     /* nodes fill the whole banner, edge to edge, keeping a clear margin (IN) round the text */
     PULL = 140; OUT = 1e9; IN = 36; MAXN = 44; RAD = [1.5, 3];
     TEXT = '.head > *';
+  }
+
+  var MINN = 10;              /* fewest nodes */
+  if (window.innerWidth < 600) {   /* PHONES: fewer, smaller nodes, as they only have thin strips above and below the text */
+    MAXN = subtle ? 8 : 26; MINN = 8; RAD = subtle ? [1.3, 2.6] : [1.7, 3.4];
   }
 
   var W = 0, H = 0, nodes = [], raf = 0, running = false, onScreen = true;
@@ -102,8 +107,8 @@ function net(canvas) {
       if (d > IN + 14 && d < out && y > (subtle ? 14 : 24) && y < H - (subtle ? 14 : 24)) pts.push({ x: x, y: y });
     }
     var n = subtle
-      ? Math.round(Math.min(MAXN, Math.max(10, W * H / 11000)))          /* by banner area, so a phone header gets fewer */
-      : Math.round(Math.min(MAXN, Math.max(10, pts.length / 90)));   /* fewer where the band is small, as on phones */
+      ? Math.round(Math.min(MAXN, Math.max(MINN, W * H / 11000)))          /* by banner area, so a phone header gets fewer */
+      : Math.round(Math.min(MAXN, Math.max(MINN, pts.length / 90)));   /* fewer where the band is small */
     for (var i = 0; i < n && pts.length; i++) {
       /* best of a few candidates: the one furthest from nodes already placed, so they spread out */
       var pick = null, far = -1;
